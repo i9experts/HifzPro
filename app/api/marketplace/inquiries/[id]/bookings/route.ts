@@ -98,9 +98,17 @@ export async function POST(
     });
     if (openBooking) return errorResponse("There's already a pending proposal on this thread — respond to it before proposing a new one.");
 
+    // The mobile/web client does not always know the teacher's rate; default to the rate
+    // on the teacher's profile so the family can pay (pay/route.ts refuses a booking with no rate).
+    const teacherRate = await prisma.teacherProfile.findUnique({
+      where: { id: found.inquiry.teacherId },
+      select: { hourlyRate: true, currency: true },
+    });
     const booking = await prisma.booking.create({
       data: {
         ...result.data,
+        hourlyRate: result.data.hourlyRate ?? teacherRate?.hourlyRate ?? undefined,
+        currency: result.data.currency ?? teacherRate?.currency ?? undefined,
         inquiryId: id,
         teacherId: found.inquiry.teacherId,
         parentId:  found.inquiry.parentId,

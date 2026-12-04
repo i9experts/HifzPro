@@ -809,6 +809,7 @@ model Notification {
 
   sentBy        User?    @relation("SentNotifications", fields: [sentById], references: [id])
 
+  @@index([institutionId, createdAt])
   @@map("notifications")
 }
 model WhatsAppConfig {

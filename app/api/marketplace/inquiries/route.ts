@@ -96,7 +96,19 @@ export async function GET(req: NextRequest) {
       return unauthorizedResponse();
     }
 
-    return successResponse({ inquiries });
+    // Unread = messages from the other side that this user has not opened yet
+    // (GET /inquiries/:id/messages stamps readAt).
+    const unread = inquiries.length
+      ? await prisma.teacherMessage.groupBy({
+          by: ["inquiryId"],
+          where: { inquiryId: { in: inquiries.map((i) => i.id) }, senderId: { not: payload.userId }, readAt: null },
+          _count: { _all: true },
+        })
+      : [];
+    const unreadBy = new Map(unread.map((u) => [u.inquiryId, u._count._all]));
+    return successResponse({
+      inquiries: inquiries.map((i) => ({ ...i, unreadCount: unreadBy.get(i.id) ?? 0 })),
+    });
   } catch (error) {
     console.error("List inquiries error:", error);
     return serverErrorResponse();
