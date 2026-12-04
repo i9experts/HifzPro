@@ -10,6 +10,7 @@ export async function GET(req: NextRequest) {
     if (!token) return unauthorizedResponse();
     const payload = verifyToken(token);
     if (!payload) return unauthorizedResponse();
+    if (!["CAMPUS_ADMIN", "SUPER_ADMIN"].includes(payload.role)) return unauthorizedResponse();
 
     const { searchParams } = new URL(req.url);
     const limit  = parseInt(searchParams.get("limit") || "50");

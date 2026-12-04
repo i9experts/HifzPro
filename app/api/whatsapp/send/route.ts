@@ -19,6 +19,8 @@ export async function POST(req: NextRequest) {
     if (!token) return unauthorizedResponse();
     const payload = verifyToken(token);
     if (!payload) return unauthorizedResponse();
+    // Marketplace teachers/families must not be able to relay messages through an institution's gateway.
+    if (!["USTADH", "CAMPUS_ADMIN", "SUPER_ADMIN"].includes(payload.role)) return unauthorizedResponse();
 
     const body   = await req.json();
     const result = schema.safeParse(body);

@@ -31,6 +31,11 @@ export default defineConfig({
       },
     },
     {
+      name: "security",
+      testMatch: /security-.*\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
       name: "marketplace",
       testMatch: /marketplace-.*\.spec\.ts/,
       use: { ...devices["Desktop Chrome"] },

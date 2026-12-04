@@ -8,6 +8,7 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { getTokenFromRequest, verifyToken } from "@/lib/auth";
 import { successResponse, errorResponse, unauthorizedResponse, notFoundResponse, serverErrorResponse } from "@/lib/api";
+import { canAccessCampus } from "@/lib/tenant-guard";
 import { sendWhatsApp } from "@/lib/whatsapp";
 import { dailySabaqMessage } from "@/lib/whatsapp-templates";
 
@@ -339,12 +340,59 @@ export async function GET(req: NextRequest) {
     const payload = verifyToken(token);
     if (!payload) return unauthorizedResponse();
 
+    // ── ACCESS CONTROL ──
+    // Marketplace teachers/families (and any other role) have no business reading institutional
+    // diaries. Ustadh: only students in their own batches. Parent: only their own children.
+    // Campus/Super admins: only students inside their campus/institution.
+    const ROLES = ["USTADH", "PARENT", "CAMPUS_ADMIN", "SUPER_ADMIN"];
+    if (!ROLES.includes(payload.role)) return errorResponse("Not allowed", 403);
+
     const { searchParams } = new URL(req.url);
     const studentId = searchParams.get("studentId");
-    const limit     = parseInt(searchParams.get("limit") || "20");
+    const limit     = Math.min(Math.max(parseInt(searchParams.get("limit") || "20") || 20, 1), 100);
+
+    let where: Record<string, unknown>;
+    if (payload.role === "USTADH") {
+      const ustadh = await prisma.ustadh.findUnique({ where: { userId: payload.userId } });
+      if (!ustadh) return errorResponse("Not allowed", 403);
+      const studentScope = { batch: { ustadhId: ustadh.id } };
+      if (studentId) {
+        const owned = await prisma.student.findFirst({ where: { id: studentId, ...studentScope }, select: { id: true } });
+        if (!owned) return notFoundResponse("Student not found");
+        where = { studentId };
+      } else {
+        where = { student: studentScope };
+      }
+    } else if (payload.role === "PARENT") {
+      const parent = await prisma.parent.findUnique({ where: { userId: payload.userId } });
+      if (!parent) return errorResponse("Not allowed", 403);
+      const childScope = { guardians: { some: { parentId: parent.id } } };
+      if (studentId) {
+        const own = await prisma.student.findFirst({ where: { id: studentId, ...childScope }, select: { id: true } });
+        if (!own) return notFoundResponse("Student not found");
+        where = { studentId };
+      } else {
+        where = { student: childScope };
+      }
+    } else {
+      // admins: scope by campus/institution
+      const campusScope = (t: { campusId: string | null; campus?: { institutionId: string | null } | null }) =>
+        canAccessCampus(payload, t.campusId, t.campus?.institutionId ?? null);
+      if (studentId) {
+        const st = await prisma.student.findUnique({ where: { id: studentId }, select: { campusId: true, campus: { select: { institutionId: true } } } });
+        if (!st || !campusScope(st)) return notFoundResponse("Student not found");
+        where = { studentId };
+      } else if (payload.role === "CAMPUS_ADMIN") {
+        where = { student: { campusId: payload.campusId ?? "__none__" } };
+      } else if (payload.institutionId) {
+        where = { student: { campus: { institutionId: payload.institutionId } } };
+      } else {
+        where = {}; // platform super admin
+      }
+    }
 
     const entries = await prisma.lessonEntry.findMany({
-      where:   studentId ? { studentId } : undefined,
+      where,
       orderBy: { date: "desc" },
       take:    limit,
       include: { student: { select: { name: true } }, mistakes: true },

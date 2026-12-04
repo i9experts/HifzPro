@@ -16,11 +16,18 @@ export async function GET(req: NextRequest) {
     if (!token) return unauthorizedResponse();
     const payload = verifyToken(token);
     if (!payload) return unauthorizedResponse();
+    if (!["CAMPUS_ADMIN", "SUPER_ADMIN"].includes(payload.role)) return unauthorizedResponse();
 
     const campusId = await getCampusId(payload.userId, payload.campusId);
+    // Tenant isolation: a campus admin sees only their campus; an institution-level super admin only
+    // their institution; never fall through to an unfiltered query for non-platform users.
+    if (payload.role === "CAMPUS_ADMIN" && !campusId) return unauthorizedResponse();
+    const studentScope: any = payload.role === "CAMPUS_ADMIN"
+      ? { campusId }
+      : payload.institutionId ? { campus: { institutionId: payload.institutionId } } : {};
 
     const tests = await prisma.testRecord.findMany({
-      where:   { student: { campusId: campusId || undefined } },
+      where:   { student: studentScope },
       orderBy: { date: "desc" },
       take:    200,
       include: {

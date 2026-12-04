@@ -16,12 +16,17 @@ export async function GET(req: NextRequest) {
     if (!token) return unauthorizedResponse();
     const payload = verifyToken(token);
     if (!payload) return unauthorizedResponse();
+    if (!["CAMPUS_ADMIN", "SUPER_ADMIN"].includes(payload.role)) return unauthorizedResponse();
 
     const campusId = await getCampusId(payload.userId, payload.campusId);
+    if (payload.role === "CAMPUS_ADMIN" && !campusId) return unauthorizedResponse();
+    const studentScope: any = payload.role === "CAMPUS_ADMIN"
+      ? { campusId }
+      : payload.institutionId ? { campus: { institutionId: payload.institutionId } } : {};
 
     // Get all student confusions
     const confusions = await prisma.studentMutashabihat.findMany({
-      where: { student: { campusId: campusId || undefined } },
+      where: { student: studentScope },
       include: {
         student: {
           select: {
