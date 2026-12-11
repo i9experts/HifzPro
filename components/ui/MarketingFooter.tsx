@@ -14,6 +14,7 @@ const FOOTER_COLS = [
       { label: "Features",    href: "/features" },
       { label: "Pricing",     href: "/pricing" },
       { label: "Solutions",   href: "/solutions" },
+      { label: "Programs",    href: "/programs" },
       { label: "Marketplace", href: "/marketplace" },
       { label: "Book a Demo", href: "/demo" },
       { label: "Sign Up",     href: "/signup" },

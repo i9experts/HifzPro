@@ -1,14 +1,16 @@
 import fs from "fs";
 import path from "path";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { colors, fonts } from "@/lib/tokens";
 
-export const metadata: Metadata = {
-  title: "Fee Module Handbook — HifzPro Help",
+export const metadata: Metadata = pageMetadata({
+  title: "Fee Module Handbook — Help",
   description:
     "A bilingual (English/Urdu) step-by-step guide to the HifzPro Fee Management module, for campus admins.",
-};
+  path: "/help/fees",
+});
 
 export default function FeeManualPage() {
   const html = fs.readFileSync(

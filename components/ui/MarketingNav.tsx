@@ -33,6 +33,7 @@ const NAV_ITEMS: NavItem[] = [
         heading: "Features",
         links: [
           { icon: "📋", label: "All 18 Modules",       sub: "Complete feature overview",              href: "/features" },
+          { icon: "📖", label: "Programs",              sub: "Hifz, Nazra, Tajweed & Girdaan",          href: "/programs" },
           { icon: "🧠", label: "AI & Intelligence",     sub: "Mutashabihat, dropout risk, analytics",  href: "/features#feat-intelligence" },
           { icon: "📱", label: "Mobile & PWA",          sub: "Parent Portal & Ustadh app",             href: "/features#feat-platform" },
         ],
