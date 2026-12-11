@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
+import { LISTED_TEACHER_WHERE } from "@/lib/marketplace-public";
 import { SITE_URL } from "@/lib/seo";
+import { teacherPath } from "@/lib/marketplace-urls";
 
 // Built per request so new teachers and institutes appear without a
 // redeploy, and so the build never needs a database connection.
@@ -39,9 +41,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const [teachers, institutions] = await Promise.all([
       prisma.teacherProfile.findMany({
-        // Same visibility rule as the public marketplace API.
-        where: { isListed: true, isActive: true },
-        select: { id: true, updatedAt: true },
+        // Same visibility rule as the public marketplace pages.
+        where: LISTED_TEACHER_WHERE,
+        select: { id: true, updatedAt: true, user: { select: { name: true } } },
       }),
       prisma.institution.findMany({
         where: { isActive: true, slug: { not: MARKETPLACE_INSTITUTION_SLUG } },
@@ -51,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     for (const t of teachers) {
       entries.push({
-        url: `${SITE_URL}/marketplace/teachers/${t.id}`,
+        url: `${SITE_URL}${teacherPath(t)}`,
         lastModified: t.updatedAt,
         changeFrequency: "weekly",
         priority: 0.7,

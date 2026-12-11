@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { OG_IMAGE, pageMetadata } from "@/lib/seo";
+import { OG_IMAGE, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo";
 
 const PROGRAM_INFO: Record<string, { label: string; labelUr: string; icon: string; color: string; bg: string; desc: string }> = {
   HIFZ:    { label: "Hifz ul Quran",  labelUr: "حفظ القرآن",  icon: "📖", color: "#0D5C3A", bg: "#dcfce7", desc: "Complete memorization of the Holy Quran" },
@@ -111,8 +111,40 @@ export default async function InstitutionProfilePage({ params }: Props) {
 
   const estYear = inst.established || (inst.createdAt ? new Date(inst.createdAt).getFullYear() : null);
 
+  const pageUrl = `${SITE_URL}/${inst.slug}`;
+  const schoolJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    name: inst.name,
+    alternateName: inst.nameArabic || undefined,
+    url: inst.website || pageUrl,
+    mainEntityOfPage: pageUrl,
+    logo: inst.logo || undefined,
+    description: inst.about || undefined,
+    foundingDate: estYear ? String(estYear) : undefined,
+    telephone: inst.phone || undefined,
+    email: inst.email || undefined,
+    address: inst.city || inst.address ? {
+      "@type": "PostalAddress",
+      streetAddress: inst.address || undefined,
+      addressLocality: inst.city || undefined,
+      addressCountry: inst.country || undefined,
+    } : undefined,
+    department: inst.campuses.length > 1 ? inst.campuses.map(c => ({
+      "@type": "EducationalOrganization",
+      name: c.name,
+      address: c.city || c.address ? {
+        "@type": "PostalAddress",
+        streetAddress: c.address || undefined,
+        addressLocality: c.city || undefined,
+      } : undefined,
+      telephone: c.phone || undefined,
+    })) : undefined,
+  };
+
   return (
     <div style={{ minHeight: "100vh", background: "#f8fffe", fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schoolJsonLd) }} />
 
       {/* Navbar */}
       <nav style={{ background: "#0D5C3A", padding: "0 24px", height: 56, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
