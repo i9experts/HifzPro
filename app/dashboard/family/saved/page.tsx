@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { teacherPath } from "@/lib/marketplace-urls";
 import HifzMark from "@/components/ui/HifzMark";
 import EmptyState from "@/components/marketplace/EmptyState";
 import { SkeletonBlock } from "@/components/marketplace/Skeleton";
@@ -56,7 +57,7 @@ export default function SavedTeachersPage() {
         <div style={{ display: "grid", gap: 14 }}>
           {teachers.map(t => (
             <div key={t.id} style={{ background: colors.white, border: `1px solid ${colors.n200}`, borderRadius: 16, padding: 18, display: "flex", gap: 14, alignItems: "flex-start", boxShadow: shadows.sm }}>
-              <Link href={`/marketplace/teachers/${t.id}`} style={{ display: "flex", gap: 14, flex: 1, textDecoration: "none" }}>
+              <Link href={teacherPath(t)} style={{ display: "flex", gap: 14, flex: 1, textDecoration: "none" }}>
                 <div style={{ width: 48, height: 48, borderRadius: "50%", background: colors.green100, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0, overflow: "hidden" }}>
                   {t.user.avatar ? <img src={t.user.avatar} alt={t.user.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : (t.gender === "FEMALE" ? "👩" : "👨")}
                 </div>
