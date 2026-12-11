@@ -10,7 +10,11 @@ const description =
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    // Urdu counterpart for Pakistani madrasas: app/ur/page.tsx
+    languages: { en: "/", ur: "/ur", "x-default": "/" },
+  },
   openGraph: { title, description, url: "/", siteName: SITE_NAME, type: "website", images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
 };

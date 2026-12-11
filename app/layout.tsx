@@ -25,6 +25,17 @@ export const metadata: Metadata = {
   description:
     "Replace the manual diary with intelligent Sabaq–Sabqi–Manzil tracking. Built for Hifz institutes, Asatidha, and parents across Pakistan and beyond.",
   applicationName: SITE_NAME,
+
+  // Search engine ownership checks. Set these in Railway to the content
+  // value from Google Search Console / Bing Webmaster Tools (the token only,
+  // not the whole <meta> tag), then redeploy. Unset = no tag. A DNS TXT
+  // record verifies the whole domain instead and needs no code.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+      : undefined,
+  },
   metadataBase: new URL("https://hifzpro.com"),
 
   // PWA

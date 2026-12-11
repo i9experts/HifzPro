@@ -7,6 +7,13 @@ import { TeacherCardSkeleton } from "@/components/marketplace/Skeleton";
 import { colors, fonts, shadows } from "@/lib/tokens";
 import { teacherPath } from "@/lib/marketplace-urls";
 
+const PROGRAM_LINKS = [
+  { label: "Hifz", href: "/quran-teachers/hifz" },
+  { label: "Nazra & Qaida", href: "/quran-teachers/nazra" },
+  { label: "Tajweed", href: "/quran-teachers/tajweed" },
+  { label: "Quran revision", href: "/quran-teachers/quran-revision" },
+];
+
 export interface Teacher {
   id: string; gender: string; residenceCountry: string; bio: string | null; qiraat: string | null;
   yearsExperience: number | null; languages: string[]; countriesServed: string[]; ageGroupsTaught: string[];
@@ -118,6 +125,13 @@ export default function MarketplaceClient({ initialTeachers }: { initialTeachers
             <p style={{ color: "rgba(255,255,255,0.75)", fontSize: 15, marginTop: 12, lineHeight: 1.6 }}>
               Browse independent, verified Quran teachers by program, language, country, and age group — with real reviews from other parents.
             </p>
+            <nav aria-label="Browse by program" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
+              {PROGRAM_LINKS.map(l => (
+                <Link key={l.href} href={l.href} style={{ fontSize: 12.5, fontWeight: 600, color: "white", textDecoration: "none", border: "1px solid rgba(255,255,255,0.35)", padding: "5px 12px", borderRadius: 999 }}>
+                  {l.label} teachers
+                </Link>
+              ))}
+            </nav>
             {stats.total > 0 && (
               <div style={{ display: "flex", gap: 22, marginTop: 24, flexWrap: "wrap" }}>
                 <div><div style={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 20, color: "white" }}>{stats.total}+</div><div style={{ fontSize: 11, color: "rgba(255,255,255,0.6)" }}>teachers listed</div></div>

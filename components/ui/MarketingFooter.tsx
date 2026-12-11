@@ -22,11 +22,22 @@ const FOOTER_COLS = [
     ],
   },
   {
+    title: "Find a Teacher",
+    links: [
+      { label: "Hifz teachers",     href: "/quran-teachers/hifz" },
+      { label: "Nazra & Qaida",     href: "/quran-teachers/nazra" },
+      { label: "Tajweed teachers",  href: "/quran-teachers/tajweed" },
+      { label: "Quran revision",    href: "/quran-teachers/quran-revision" },
+      { label: "Teach on HifzPro",  href: "/marketplace/join/teacher" },
+    ],
+  },
+  {
     title: "Company",
     links: [
       { label: "About Us",  href: "/about" },
       { label: "Blog",      href: "/blog" },
       { label: "Contact",   href: "/contact" },
+      { label: "اردو",      href: "/ur" },
     ],
   },
   {
@@ -45,7 +56,7 @@ export default function MarketingFooter() {
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div style={{
           display: "grid",
-          gridTemplateColumns: "2fr 1fr 1fr 1fr",
+          gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr",
           gap: 40,
           marginBottom: 40,
         }}
