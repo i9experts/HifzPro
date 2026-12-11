@@ -4,28 +4,28 @@ import { colors, fonts } from "@/lib/tokens";
 
 const programs = [
   {
-    name: "Hifz ul Quran", arabic: "حفظ القرآن", color: colors.primary,
+    teacherHref: "/quran-teachers/hifz", name: "Hifz ul Quran", arabic: "حفظ القرآن", color: colors.primary,
     tagline: "Full Quran memorization — the complete program.",
     desc: "The flagship program. Every feature of HifzPro is built around the Hifz ul Quran journey — from the first Sabaq of Surah Fatiha to the final Dour before the Sanad. Sabaq, Sabqi, and Manzil all tracked with intelligent spaced-repetition scheduling.",
     milestones: ["Enrolment placement test", "Amm Para (Juz 30) secured", "5 Paras complete", "15 Paras — Nuss milestone", "25 Paras complete", "30 Paras — Khatm", "Sanad / Ijazah issued"],
     features: ["Full Sabaq/Sabqi/Manzil engine", "Smart Manzil health scoring", "Para test management", "Tarteeb (random Ayah) test", "Projected Khatm date", "Digital Sanad on completion", "WhatsApp parent daily updates"],
   },
   {
-    name: "Nazra", arabic: "ناظرہ", color: colors.primaryDark,
+    teacherHref: "/quran-teachers/nazra", name: "Nazra", arabic: "ناظرہ", color: colors.primaryDark,
     tagline: "Fluent recitation with Tajweed — from start to Khatm.",
     desc: "Track every student's Nazra journey Surah by Surah, with quality grading for fluency and Tajweed accuracy. The Ustadh records which Surahs have been completed and their recitation quality — building a clear picture of readiness for the Hifz program.",
     milestones: ["Qaidah completion", "Juz Amma (Juz 30)", "First 10 Juz", "First 20 Juz", "Full Quran Khatm", "Nazra certificate issued"],
     features: ["Surah-by-Surah completion tracking", "Fluency quality grading", "Tajweed error logging", "Readiness for Hifz assessment", "Khatm certificate generation", "Parent progress updates"],
   },
   {
-    name: "Tajweed / Qaidah", arabic: "تجوید", color: colors.goldDark,
+    teacherHref: "/quran-teachers/tajweed", name: "Tajweed / Qaidah", arabic: "تجوید", color: colors.goldDark,
     tagline: "Rule-by-rule Tajweed mastery — properly tracked.",
     desc: "Whether your institution uses Noorani Qaidah, Qaida Baghdadia, or a custom curriculum — HifzPro tracks rule-by-rule progress with competency grading. The Ustadh marks each rule as Introduced, Practising, or Mastered.",
     milestones: ["Qaidah basics complete", "Makharij mastered", "Sifaat al-Huroof", "Madd rules complete", "Waqf and Ibtida", "Tajweed certification"],
     features: ["Rule-by-rule progress tracker", "Makharij and Sifaat logging", "Competency levels per rule", "Custom curriculum support", "Linked to Hifz/Nazra program", "Tajweed certification"],
   },
   {
-    name: "Girdaan / Dohraai", arabic: "گردان", color: "#5a4a2a",
+    teacherHref: "/quran-teachers/quran-revision", name: "Girdaan / Dohraai", arabic: "گردان", color: "#5a4a2a",
     tagline: "Intensive revision cycles for Huffaz — protecting what is memorized.",
     desc: "For completed Huffaz who need structured revision cycles. Track every Girdaan round with Para-level quality scoring. The system automatically identifies which Paras are weakening and prioritizes them in the next cycle.",
     milestones: ["1st Girdaan complete", "3rd Girdaan — solid retention", "Annual Dour cycle", "Ramadan intensive cycle", "Scholar certification"],
@@ -65,6 +65,9 @@ export default function ProgramsPage() {
                 <h2 style={{ fontFamily: fonts.heading, fontSize: 28, fontWeight: 700, color: colors.n800, margin: "0 0 8px" }}>{p.name}</h2>
                 <div style={{ fontFamily: fonts.mono, fontSize: 11, color: p.color, letterSpacing: 1, marginBottom: 16 }}>{p.tagline}</div>
                 <p style={{ fontFamily: fonts.body, fontSize: 14, color: colors.n500, lineHeight: 1.85, marginBottom: 20 }}>{p.desc}</p>
+                <Link href={p.teacherHref} style={{ display: "inline-block", fontFamily: fonts.body, fontSize: 13, fontWeight: 600, color: p.color, marginBottom: 16 }}>
+                  Find an online {p.name.split(" /")[0]} teacher →
+                </Link>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                   {p.features.map((f, j) => (
                     <div key={j} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>

@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { LISTED_TEACHER_WHERE } from "@/lib/marketplace-public";
 import { SITE_URL } from "@/lib/seo";
 import { teacherPath } from "@/lib/marketplace-urls";
+import { PROGRAM_PAGES } from "@/lib/program-pages";
 
 // Built per request so new teachers and institutes appear without a
 // redeploy, and so the build never needs a database connection.
@@ -13,7 +14,9 @@ const MARKETPLACE_INSTITUTION_SLUG = "hifzpro-marketplace";
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" | "yearly" }[] = [
   { path: "/",                         priority: 1.0, changeFrequency: "weekly" },
+  { path: "/ur",                       priority: 0.8, changeFrequency: "monthly" },
   { path: "/marketplace",              priority: 0.9, changeFrequency: "daily" },
+  ...PROGRAM_PAGES.map((p) => ({ path: `/quran-teachers/${p.slug}`, priority: 0.9, changeFrequency: "daily" as const })),
   { path: "/features",                 priority: 0.8, changeFrequency: "monthly" },
   { path: "/programs",                 priority: 0.8, changeFrequency: "monthly" },
   { path: "/pricing",                  priority: 0.8, changeFrequency: "monthly" },
