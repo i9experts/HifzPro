@@ -56,7 +56,7 @@ export function SiteFooter() {
   const cols = [
     { title: "Product",  links: [{ label: "Features", href: "/solutions" }, { label: "Programs", href: "/programs" }, { label: "Pricing", href: "/pricing" }] },
     { title: "Company",  links: [{ label: "About Us", href: "/about" }, { label: "Contact", href: "/contact" }, { label: "Careers", href: "/contact" }] },
-    { title: "Legal",    links: [{ label: "Privacy Policy", href: "/privacy" }, { label: "Terms of Use", href: "/terms" }, { label: "Help Center", href: "/contact" }] },
+    { title: "Legal",    links: [{ label: "Privacy Policy", href: "/privacy-policy" }, { label: "Terms of Use", href: "/terms-of-service" }, { label: "Help Center", href: "/contact" }] },
   ];
   return (
     <footer style={{ background: colors.deep, padding: "60px 5% 32px", borderTop: "1px solid #1a2e1a" }}>
@@ -88,7 +88,7 @@ export function SiteFooter() {
             © 2026 HifzPro. All rights reserved. Built with care for the Huffaz of the Ummah.
           </div>
           <div style={{ display: "flex", gap: 16 }}>
-            {[{ label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms" }, { label: "Contact", href: "/contact" }].map(l => (
+            {[{ label: "Privacy", href: "/privacy-policy" }, { label: "Terms", href: "/terms-of-service" }, { label: "Contact", href: "/contact" }].map(l => (
               <Link key={l.href} href={l.href} style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(255,255,255,0.25)", textDecoration: "none" }}>{l.label}</Link>
             ))}
           </div>

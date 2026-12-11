@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { LanguageProvider } from "@/providers/LanguageProvider";
+import { OG_IMAGE, SITE_NAME, jsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // Pinch-zoom stays enabled: blocking it fails accessibility and
+  // Google's mobile-usability checks.
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: dark)",  color: "#050D0A" },
@@ -15,10 +16,15 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "HifzPro — The World's Leading Hifz Management Platform",
+  // Pages normally build their title with pageMetadata() in lib/seo.ts.
+  // Pages without their own metadata fall back to the default.
+  title: {
+    default: "HifzPro — Hifz & Nazra Management and Online Quran Teachers",
+    template: `%s | ${SITE_NAME}`,
+  },
   description:
     "Replace the manual diary with intelligent Sabaq–Sabqi–Manzil tracking. Built for Hifz institutes, Asatidha, and parents across Pakistan and beyond.",
-  keywords: ["Hifz management", "Quran memorization", "Islamic education", "Hifz app Pakistan"],
+  applicationName: SITE_NAME,
   metadataBase: new URL("https://hifzpro.com"),
 
   // PWA
@@ -42,11 +48,15 @@ export const metadata: Metadata = {
   // Open Graph
   openGraph: {
     title:       "HifzPro — Memorize. Protect. Excel.",
-    description: "Pakistan's first intelligent Hifz management platform.",
-    url:         "https://hifzpro.com",
-    siteName:    "HifzPro",
+    description: "Hifz & Nazra management for madrasas, and verified Quran teachers for families.",
+    siteName:    SITE_NAME,
     type:        "website",
-    images: [{ url: "/icons/icon-512.png", width: 512, height: 512, alt: "HifzPro" }],
+    locale:      "en_PK",
+    images:      [OG_IMAGE],
+  },
+  twitter: {
+    card:   "summary_large_image",
+    images: [OG_IMAGE.url],
   },
 
   // Icons
@@ -93,6 +103,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd([organizationJsonLd, websiteJsonLd]) }}
+        />
         <LanguageProvider>
           {children}
         </LanguageProvider>

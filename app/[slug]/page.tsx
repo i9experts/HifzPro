@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
+import { OG_IMAGE, pageMetadata } from "@/lib/seo";
 
 const PROGRAM_INFO: Record<string, { label: string; labelUr: string; icon: string; color: string; bg: string; desc: string }> = {
   HIFZ:    { label: "Hifz ul Quran",  labelUr: "حفظ القرآن",  icon: "📖", color: "#0D5C3A", bg: "#dcfce7", desc: "Complete memorization of the Holy Quran" },
@@ -88,17 +89,15 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const inst = await getInstitution(slug);
-  if (!inst) return { title: "Not Found — HifzPro" };
-  return {
-    title:       `${inst.name} — HifzPro`,
-    description: inst.about || `${inst.name} is a Quran memorization institute in ${inst.city || "Pakistan"} using HifzPro.`,
-    openGraph: {
-      title:       inst.name,
-      description: inst.about || `Hifz institute in ${inst.city || "Pakistan"}`,
-      images:      inst.logo ? [{ url: inst.logo, width: 400, height: 400, alt: inst.name }] : [],
-      type:        "profile",
-    },
-  };
+  if (!inst) return pageMetadata({ title: "Not Found", description: "This institute page is not available.", path: `/${slug}`, noindex: true });
+  const place = inst.city || "Pakistan";
+  return pageMetadata({
+    title:       inst.city ? `${inst.name}, ${inst.city}` : inst.name,
+    description: inst.about || `${inst.name} is a Quran memorization institute in ${place} using HifzPro.`,
+    path:        `/${inst.slug}`,
+    ogType:      "profile",
+    images:      inst.logo ? [{ url: inst.logo, width: 400, height: 400, alt: inst.name }, OG_IMAGE] : [OG_IMAGE],
+  });
 }
 
 export default async function InstitutionProfilePage({ params }: Props) {
